@@ -1,0 +1,33 @@
+# Binaries
+coordinator/coordinator
+datanode/datanode
+*.exe
+*.bin
+
+# Go build artifacts
+*.so
+*.dylib
+*.dll
+
+# Go test files
+*_test.go
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Dependencies
+vendor/
+
+# Build directories
+build/
+dist/
