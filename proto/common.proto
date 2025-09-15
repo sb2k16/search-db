@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package neurfind.common;
+
+option go_package = "neurfind/coordinator/proto/common";
+
+// Field types supported by NeuraFind
+enum FieldType {
+  FIELD_TYPE_UNSPECIFIED = 0;
+  FIELD_TYPE_TEXT = 1;
+  FIELD_TYPE_KEYWORD = 2;
+  FIELD_TYPE_DOUBLE = 3;
+  FIELD_TYPE_INTEGER = 4;
+  FIELD_TYPE_BOOLEAN = 5;
+  FIELD_TYPE_VECTOR = 6;
+  FIELD_TYPE_DATE = 7;
+}
+
+// Vector similarity methods
+enum VectorSimilarity {
+  VECTOR_SIMILARITY_UNSPECIFIED = 0;
+  VECTOR_SIMILARITY_COSINE = 1;
+  VECTOR_SIMILARITY_DOT_PRODUCT = 2;
+  VECTOR_SIMILARITY_EUCLIDEAN = 3;
+}
+
+// Vector index methods
+enum VectorIndexMethod {
+  VECTOR_INDEX_METHOD_UNSPECIFIED = 0;
+  VECTOR_INDEX_METHOD_HNSW = 1;
+  VECTOR_INDEX_METHOD_IVF = 2;
+  VECTOR_INDEX_METHOD_FLAT = 3;
+}
+
+// Field definition for schema
+message Field {
+  string name = 1;
+  FieldType type = 2;
+  string analyzer = 3;  // For text fields
+  bool indexed = 4;
+  bool stored = 5;
+  int32 dimensions = 6;  // For vector fields
+  VectorSimilarity similarity = 7;  // For vector fields
+  VectorIndexMethod index_method = 8;  // For vector fields
+}
+
+// Document schema
+message Schema {
+  string name = 1;
+  repeated Field fields = 2;
+  int64 version = 3;
+  int64 created_at = 4;
+  int64 updated_at = 5;
+}
+
+// Document representation
+message Document {
+  string id = 1;
+  map<string, bytes> fields = 2;  // Field name -> serialized value
+  int64 timestamp = 3;
+  int64 version = 4;
+}
+
+// Search result
+message SearchResult {
+  Document document = 1;
+  float score = 2;
+  map<string, bytes> highlights = 3;  // Field name -> highlighted text
+}
+
+// Error response
+message Error {
+  string code = 1;
+  string message = 2;
+  string details = 3;
+}
+
+// Health check response
+message HealthStatus {
+  string status = 1;  // "healthy", "degraded", "unhealthy"
+  map<string, string> details = 2;
+  int64 timestamp = 3;
+} 

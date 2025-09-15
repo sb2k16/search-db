@@ -1,0 +1,178 @@
+syntax = "proto3";
+
+package neurfind.coordinator;
+
+option go_package = "neurfind/coordinator/proto";
+
+import "common.proto";
+
+// Coordinator service for handling distributed operations
+service CoordinatorService {
+  // Search documents across all DataNodes
+  rpc Search(SearchRequest) returns (SearchResponse);
+  
+  // Index a single document
+  rpc Index(IndexRequest) returns (IndexResponse);
+  
+  // Bulk index multiple documents
+  rpc BulkIndex(BulkIndexRequest) returns (BulkIndexResponse);
+  
+  // Delete a document
+  rpc Delete(DeleteRequest) returns (DeleteResponse);
+  
+  // Get document by ID
+  rpc Get(GetRequest) returns (GetResponse);
+  
+  // Health check
+  rpc Health(HealthRequest) returns (HealthResponse);
+  
+  // Get cluster information
+  rpc GetClusterInfo(GetClusterInfoRequest) returns (GetClusterInfoResponse);
+  
+  // Create or update index schema
+  rpc UpdateSchema(SchemaRequest) returns (SchemaResponse);
+  
+  // Get index schema
+  rpc GetSchema(GetSchemaRequest) returns (GetSchemaResponse);
+}
+
+// Search request
+message SearchRequest {
+  string index_name = 1;
+  bytes query = 2;  // Serialized query DSL
+  int32 size = 3;
+  int32 from = 4;
+  map<string, string> context = 5;  // Additional context
+}
+
+// Search response
+message SearchResponse {
+  repeated neurfind.common.SearchResult results = 1;
+  int32 total_hits = 2;
+  float max_score = 3;
+  int64 took_ms = 4;
+  neurfind.common.Error error = 5;
+}
+
+// Index request
+message IndexRequest {
+  string index_name = 1;
+  neurfind.common.Document document = 2;
+  bool upsert = 3;  // Create if not exists, update if exists
+}
+
+// Index response
+message IndexResponse {
+  string document_id = 1;
+  int64 version = 2;
+  string result = 3;  // "created", "updated"
+  neurfind.common.Error error = 4;
+}
+
+// Bulk index request
+message BulkIndexRequest {
+  repeated IndexRequest operations = 1;
+}
+
+// Bulk index response
+message BulkIndexResponse {
+  repeated IndexResponse results = 1;
+  int32 total_operations = 2;
+  int32 successful_operations = 3;
+  int32 failed_operations = 4;
+  int64 took_ms = 5;
+  neurfind.common.Error error = 6;
+}
+
+// Delete request
+message DeleteRequest {
+  string index_name = 1;
+  string document_id = 2;
+}
+
+// Delete response
+message DeleteResponse {
+  string document_id = 1;
+  int64 version = 2;
+  string result = 3;  // "deleted", "not_found"
+  neurfind.common.Error error = 4;
+}
+
+// Get request
+message GetRequest {
+  string index_name = 1;
+  string document_id = 2;
+  repeated string fields = 3;  // Specific fields to return
+}
+
+// Get response
+message GetResponse {
+  neurfind.common.Document document = 1;
+  bool found = 2;
+  neurfind.common.Error error = 3;
+}
+
+// Health request
+message HealthRequest {
+  bool detailed = 1;
+}
+
+// Health response
+message HealthResponse {
+  neurfind.common.HealthStatus status = 1;
+  map<string, string> metrics = 2;
+}
+
+// Get cluster info request
+message GetClusterInfoRequest {
+  bool detailed = 1;
+}
+
+// Cluster information
+message ClusterInfo {
+  string status = 1;  // "green", "yellow", "red"
+  int32 healthy_nodes = 2;
+  int32 total_nodes = 3;
+  repeated NodeInfo nodes = 4;
+  int64 timestamp = 5;
+}
+
+// Node information
+message NodeInfo {
+  string endpoint = 1;
+  bool healthy = 2;
+  int64 last_seen = 3;
+  string type = 4;  // "coordinator", "datanode"
+  map<string, string> metrics = 5;
+}
+
+// Get cluster info response
+message GetClusterInfoResponse {
+  ClusterInfo cluster = 1;
+  neurfind.common.Error error = 2;
+}
+
+// Schema request
+message SchemaRequest {
+  string index_name = 1;
+  bytes schema = 2;  // Serialized schema definition
+}
+
+// Schema response
+message SchemaResponse {
+  bool acknowledged = 1;
+  string index_name = 2;
+  neurfind.common.Error error = 3;
+}
+
+// Get schema request
+message GetSchemaRequest {
+  string index_name = 1;
+}
+
+// Get schema response
+message GetSchemaResponse {
+  string index_name = 1;
+  bytes schema = 2;  // Serialized schema definition
+  neurfind.common.Error error = 3;
+} 

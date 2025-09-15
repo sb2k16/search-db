@@ -1,0 +1,187 @@
+syntax = "proto3";
+
+package neurfind.storage;
+
+option go_package = "neurfind/proto/storage";
+
+import "proto/common.proto";
+
+// Storage Engine service for low-level storage operations
+service StorageEngine {
+  // Write operations
+  rpc Write(WriteRequest) returns (WriteResponse);
+  rpc WriteBatch(WriteBatchRequest) returns (WriteBatchResponse);
+  
+  // Read operations
+  rpc Read(ReadRequest) returns (ReadResponse);
+  rpc Scan(ScanRequest) returns (ScanResponse);
+  
+  // Index operations
+  rpc CreateIndex(CreateIndexRequest) returns (CreateIndexResponse);
+  rpc SearchIndex(SearchIndexRequest) returns (SearchIndexResponse);
+  
+  // Compaction and maintenance
+  rpc Compact(CompactRequest) returns (CompactResponse);
+  rpc GetStats(GetStatsRequest) returns (GetStatsResponse);
+  
+  // Snapshot and backup
+  rpc CreateSnapshot(CreateSnapshotRequest) returns (CreateSnapshotResponse);
+  rpc RestoreSnapshot(RestoreSnapshotRequest) returns (RestoreSnapshotResponse);
+}
+
+// Write request
+message WriteRequest {
+  string key = 1;
+  bytes value = 2;
+  int64 timestamp = 3;
+  bool overwrite = 4;
+}
+
+// Write response
+message WriteResponse {
+  bool success = 1;
+  int64 version = 2;
+  string error = 3;
+}
+
+// Write batch request
+message WriteBatchRequest {
+  repeated WriteRequest writes = 1;
+  bool atomic = 2;
+}
+
+// Write batch response
+message WriteBatchResponse {
+  repeated WriteResponse results = 1;
+  bool success = 2;
+  string error = 3;
+}
+
+// Read request
+message ReadRequest {
+  string key = 1;
+  int64 snapshot_timestamp = 2;
+}
+
+// Read response
+message ReadResponse {
+  bytes value = 1;
+  int64 version = 2;
+  int64 timestamp = 3;
+  bool found = 4;
+  string error = 5;
+}
+
+// Scan request
+message ScanRequest {
+  string start_key = 1;
+  string end_key = 2;
+  int32 limit = 3;
+  int64 snapshot_timestamp = 4;
+}
+
+// Key-value pair
+message KeyValue {
+  string key = 1;
+  bytes value = 2;
+  int64 version = 3;
+  int64 timestamp = 4;
+}
+
+// Scan response
+message ScanResponse {
+  repeated KeyValue pairs = 1;
+  bool has_more = 2;
+  string error = 3;
+}
+
+// Create index request
+message CreateIndexRequest {
+  string index_name = 1;
+  neurfind.common.Schema schema = 2;
+  map<string, string> options = 3;
+}
+
+// Create index response
+message CreateIndexResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+// Search index request
+message SearchIndexRequest {
+  string index_name = 1;
+  bytes query = 2;  // Serialized query
+  int32 limit = 3;
+  int32 offset = 4;
+}
+
+// Search index response
+message SearchIndexResponse {
+  repeated neurfind.common.SearchResult results = 1;
+  int32 total_hits = 2;
+  float max_score = 3;
+  string error = 4;
+}
+
+// Compact request
+message CompactRequest {
+  string level = 1;  // "L0", "L1", "L2", etc.
+  bool force = 2;
+}
+
+// Compact response
+message CompactResponse {
+  bool success = 1;
+  int32 files_merged = 2;
+  int64 bytes_processed = 3;
+  string error = 4;
+}
+
+// Get stats request
+message GetStatsRequest {
+  bool detailed = 1;
+}
+
+// Storage statistics
+message StorageStats {
+  int64 total_size_bytes = 1;
+  int64 key_count = 2;
+  int32 sstable_count = 3;
+  int32 memtable_size = 4;
+  map<string, int64> level_stats = 5;
+  map<string, float> performance_metrics = 6;
+}
+
+// Get stats response
+message GetStatsResponse {
+  StorageStats stats = 1;
+  string error = 2;
+}
+
+// Create snapshot request
+message CreateSnapshotRequest {
+  string snapshot_id = 1;
+  string path = 2;
+}
+
+// Create snapshot response
+message CreateSnapshotResponse {
+  bool success = 1;
+  string snapshot_path = 2;
+  int64 size_bytes = 3;
+  string error = 4;
+}
+
+// Restore snapshot request
+message RestoreSnapshotRequest {
+  string snapshot_path = 1;
+  bool overwrite = 2;
+}
+
+// Restore snapshot response
+message RestoreSnapshotResponse {
+  bool success = 1;
+  int64 restored_bytes = 2;
+  string error = 3;
+} 

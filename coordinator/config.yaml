@@ -1,0 +1,31 @@
+# NeuraFind Coordinator Configuration
+
+# Environment: development, staging, production
+environment: development
+
+# REST API Configuration
+rest:
+  port: 8080
+  host: "0.0.0.0"
+
+# gRPC Configuration
+grpc:
+  port: 50051
+  host: "0.0.0.0"
+
+# DataNode Configuration
+datanodes:
+  endpoints:
+    - "localhost:50051"
+    - "localhost:50052"
+  timeout: 30  # seconds
+
+# Logging Configuration
+logging:
+  level: "info"  # debug, info, warn, error, fatal, panic
+  format: "json"  # json, text
+
+# Metrics Configuration
+metrics:
+  enabled: true
+  path: "/metrics" 
